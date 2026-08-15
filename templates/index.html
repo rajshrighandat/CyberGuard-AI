@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CyberGuard AI — Multilingual AI-powered phishing and social-engineering awareness assistant for students and professionals. Supports English, Marathi (मराठी), and Hindi (हिंदी).">
+    <meta name="keywords" content="cybersecurity, phishing detection, AI, Google Gemini, social engineering, smishing, Marathi cyber security, Hindi cyber security">
+    <meta name="author" content="CyberGuard AI Team">
+    <title>CyberGuard AI — Multilingual Phishing Awareness & Threat Intelligence Assistant</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Background Cyber Grid / Ambient Glow Effects -->
+    <div class="cyber-bg-glow glow-top-left" aria-hidden="true"></div>
+    <div class="cyber-bg-glow glow-bottom-right" aria-hidden="true"></div>
+    <div class="cyber-grid-overlay" aria-hidden="true"></div>
+
+    <div class="app-container">
+        <!-- Main Navigation Header -->
+        <header class="app-header">
+            <div class="brand-section">
+                <div class="shield-logo" aria-label="CyberGuard Shield Logo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shield-icon">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        <path d="m9 12 2 2 4-4"/>
+                    </svg>
+                    <div class="shield-pulse"></div>
+                </div>
+                <div class="brand-text">
+                    <div class="title-row">
+                        <h1 class="brand-title">CyberGuard <span class="accent-text">AI</span></h1>
+                        <span class="badge badge-ai">Gemini 2.5</span>
+                        <span class="badge badge-version">v2.0</span>
+                    </div>
+                    <p id="appSubtitle" class="brand-subtitle">Multilingual AI-Powered Phishing Awareness & Threat Intelligence</p>
+                </div>
+            </div>
+
+            <!-- Header Controls (Language Selector, History, Engine Status) -->
+            <div class="header-controls">
+                <!-- Multilingual Language Selector -->
+                <div class="lang-switcher-wrap" role="group" aria-label="Language Selector">
+                    <button type="button" class="lang-btn active" data-lang="en" title="English">
+                        <span class="lang-flag">🇬🇧</span> <span class="lang-name">EN</span>
+                    </button>
+                    <button type="button" class="lang-btn" data-lang="mr" title="मराठी (Marathi)">
+                        <span class="lang-flag">🇮🇳</span> <span class="lang-name">मराठी</span>
+                    </button>
+                    <button type="button" class="lang-btn" data-lang="hi" title="हिंदी (Hindi)">
+                        <span class="lang-flag">🇮🇳</span> <span class="lang-name">हिंदी</span>
+                    </button>
+                </div>
+
+                <!-- History Drawer Trigger -->
+                <button type="button" id="historyToggleBtn" class="icon-button history-btn" title="View Recent Scans" aria-label="View Analysis History">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    <span id="historyCountBadge" class="history-count-badge">0</span>
+                </button>
+
+                <!-- Engine Health Indicator -->
+                <div class="status-indicator">
+                    <span class="status-dot"></span>
+                    <span class="status-text" id="engineStatus">AI Analysis Active</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Left Column: Input & Controls -->
+            <section class="analyzer-section" aria-labelledby="inputHeading">
+                <!-- Section Header with Presets -->
+                <div class="section-top-bar">
+                    <div class="section-title-wrap">
+                        <span class="section-number">01</span>
+                        <h2 id="inputHeading" class="section-heading">Analyze Suspicious Message</h2>
+                    </div>
+                    <span id="inputSubtextHint" class="subtext-hint">Paste email body, SMS text, or social DM</span>
+                </div>
+
+                <!-- Presets Quick Loader (Dynamically Populated by Selected Language) -->
+                <div class="preset-container">
+                    <div class="preset-label">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tiny-icon">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                        </svg>
+                        <span id="presetLabelText">Test Scenarios:</span>
+                    </div>
+                    <div id="presetPillsContainer" class="preset-pills" role="toolbar" aria-label="Quick test scenario samples">
+                        <!-- Dynamic Presets Injected via JS based on Active Language -->
+                    </div>
+                </div>
+
+                <!-- Input Form Container -->
+                <form id="analyzeForm" class="cyber-card input-card" onsubmit="return false;">
+                    <div class="card-glow-edge"></div>
+                    
+                    <div class="textarea-wrapper">
+                        <label for="messageInput" class="visually-hidden">Message content to analyze</label>
+                        <textarea 
+                            id="messageInput" 
+                            name="message" 
+                            rows="7" 
+                            placeholder="Paste a suspicious email, SMS, WhatsApp alert, or message here to inspect for phishing, credential theft, or social-engineering tricks..."
+                            maxlength="5000"
+                            required
+                            spellcheck="false"
+                            aria-describedby="charCountInfo"
+                        ></textarea>
+                    </div>
+
+                    <!-- Input Meta Bar -->
+                    <div class="input-meta-bar">
+                        <div class="stats-group">
+                            <span id="charCountInfo" class="char-counter">
+                                <span id="currentCount">0</span> / <span id="maxCount">5000</span> chars
+                            </span>
+                            <span class="word-counter">
+                                <span id="wordCount">0</span> words
+                            </span>
+                        </div>
+
+                        <div class="action-buttons-group">
+                            <button type="button" id="pasteBtn" class="btn btn-secondary" title="Paste from clipboard">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
+                                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                                    <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+                                </svg>
+                                <span id="pasteBtnText">Paste</span>
+                            </button>
+                            
+                            <button type="button" id="clearBtn" class="btn btn-secondary" title="Clear input text">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
+                                    <polyline points="3 6 5 6 21 6"/>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                </svg>
+                                <span id="clearBtnText">Clear</span>
+                            </button>
+
+                            <button type="submit" id="analyzeBtn" class="btn btn-primary">
+                                <span class="btn-spinner" aria-hidden="true"></span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon shield-btn-icon">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                </svg>
+                                <span id="analyzeBtnText" class="btn-text">Analyze Message</span>
+                                <kbd class="btn-kbd">Ctrl+↵</kbd>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Right Column: Live Security Intelligence Assessment -->
+            <section class="results-section" aria-labelledby="resultsHeading" aria-live="polite">
+                <div class="section-top-bar">
+                    <div class="section-title-wrap">
+                        <span class="section-number">02</span>
+                        <h2 id="resultsHeading" class="section-heading">Security Assessment</h2>
+                    </div>
+                    <span id="assessmentTimestamp" class="subtext-hint">Awaiting input scan</span>
+                </div>
+
+                <!-- Empty Standby State -->
+                <div id="initialStateCard" class="cyber-card empty-state-card">
+                    <div class="radar-container">
+                        <div class="radar-sweep"></div>
+                        <div class="radar-circle radar-c1"></div>
+                        <div class="radar-circle radar-c2"></div>
+                        <div class="radar-circle radar-c3"></div>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="radar-center-icon">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                        </svg>
+                    </div>
+                    <h3 id="emptyStateTitle" class="empty-state-title">Security Engine Standby</h3>
+                    <p id="emptyStateDesc" class="empty-state-desc">
+                        Paste any suspicious email, SMS, or messaging text on the left, or select one of the test scenarios above to inspect threat vectors in real time.
+                    </p>
+                    <div class="feature-bullets">
+                        <div class="bullet-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            <span id="featureBullet1">Multilingual AI analysis (English, मराठी, हिंदी)</span>
+                        </div>
+                        <div class="bullet-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            <span id="featureBullet2">Deep URL & domain heuristic inspector</span>
+                        </div>
+                        <div class="bullet-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            <span id="featureBullet3">Actionable defensive security guidance</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading State Card -->
+                <div id="loadingCard" class="cyber-card loading-card hidden">
+                    <div class="cyber-scanner-anim">
+                        <div class="scan-laser"></div>
+                        <div class="scan-grid"></div>
+                    </div>
+                    <div class="loading-content">
+                        <h3 id="loadingTitle" class="loading-title">Analyzing Threat Indicators...</h3>
+                        <p id="loadingStage" class="loading-step">Evaluating linguistic patterns & urgency triggers</p>
+                        <div class="progress-bar-wrap">
+                            <div class="progress-bar-indeterminate"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Assessment Results Card -->
+                <div id="resultCard" class="cyber-card result-card hidden">
+                    <!-- Top Risk Level Hero Banner -->
+                    <div id="riskBanner" class="risk-banner risk-high">
+                        <div class="risk-badge-group">
+                            <div class="risk-icon-wrap" id="riskIcon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="threat-alert-icon">
+                                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                                    <line x1="12" y1="9" x2="12" y2="13"/>
+                                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <span id="riskOverline" class="risk-overline">ASSESSED THREAT LEVEL</span>
+                                <div class="risk-title-row">
+                                    <span id="riskLevelText" class="risk-level-badge">HIGH RISK</span>
+                                    <span id="threatTypeBadge" class="threat-type-tag">Phishing / Smishing</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Confidence Gauge -->
+                        <div class="confidence-container">
+                            <div class="confidence-label-row">
+                                <span id="confidenceLabel" class="conf-title">Confidence</span>
+                                <span id="confidencePercent" class="conf-value">92%</span>
+                            </div>
+                            <div class="confidence-track">
+                                <div id="confidenceFill" class="confidence-fill" style="width: 92%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Summary Box -->
+                    <div class="summary-box">
+                        <h4 class="box-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="box-title-icon">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="16" x2="12" y2="12"/>
+                                <line x1="12" y1="8" x2="12.01" y2="8"/>
+                            </svg>
+                            <span id="summaryHeading">Executive Assessment Summary</span>
+                        </h4>
+                        <p id="summaryText" class="summary-content">
+                            This message displays high-urgency psychological manipulation and attempts to harvest sensitive credentials.
+                        </p>
+                    </div>
+
+                    <!-- URL Security Inspector (Rendered if URLs are found) -->
+                    <div id="urlInspectorSection" class="card-sub-section url-inspector-section hidden">
+                        <h4 class="sub-heading url-heading">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="section-icon text-cyan">
+                                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                            </svg>
+                            <span id="urlInspectorHeading">URL & Domain Security Inspector</span>
+                        </h4>
+                        <div id="urlAnalysisList" class="url-analysis-list">
+                            <!-- Dynamic URL items injected via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Warning Signs & Red Flags -->
+                    <div class="card-sub-section">
+                        <h4 class="sub-heading warning-heading">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="section-icon text-danger">
+                                <polygon points="12 2 2 22 22 22 12 2"/>
+                                <line x1="12" y1="8" x2="12" y2="12"/>
+                                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                            </svg>
+                            <span id="warningSignsHeading">Identified Warning Signs & Red Flags</span>
+                        </h4>
+                        <ul id="warningSignsList" class="intel-list warning-list">
+                            <!-- Dynamic items injected via JS -->
+                        </ul>
+                    </div>
+
+                    <!-- Recommended Safe Defensive Actions -->
+                    <div class="card-sub-section">
+                        <h4 class="sub-heading safe-heading">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="section-icon text-success">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                <polyline points="9 12 11 14 15 10"/>
+                            </svg>
+                            <span id="recommendedActionsHeading">Recommended Safe Defensive Actions</span>
+                        </h4>
+                        <ul id="recommendedActionsList" class="intel-list action-list">
+                            <!-- Dynamic items injected via JS -->
+                        </ul>
+                    </div>
+
+                    <!-- Security Coach Pro-Tip -->
+                    <div class="card-sub-section tip-section">
+                        <div class="tip-card">
+                            <div class="tip-icon-col">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="tip-icon">
+                                    <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+                                </svg>
+                            </div>
+                            <div class="tip-body">
+                                <span id="tipCardTitle" class="tip-title">Security Coach Awareness Tip</span>
+                                <p id="educationalTipText" class="tip-content">
+                                    Legitimate banks will never send unsolicited SMS demanding your OTP or password to prevent sudden account suspension.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Result Card Actions Toolbar -->
+                    <div class="result-toolbar">
+                        <button type="button" id="copyReportBtn" class="btn btn-secondary">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                            </svg>
+                            <span id="copyReportBtnText">Copy Full Report</span>
+                        </button>
+                        <button type="button" id="reanalyzeBtn" class="btn btn-secondary">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
+                                <polyline points="1 4 1 10 7 10"/>
+                                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+                            </svg>
+                            <span id="reanalyzeBtnText">Analyze Another</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Slide-over Scan History Drawer -->
+        <div id="historyDrawerBackdrop" class="drawer-backdrop hidden" aria-hidden="true"></div>
+        <aside id="historyDrawer" class="history-drawer hidden" aria-label="Scan History Panel">
+            <div class="drawer-header">
+                <div class="drawer-title-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="drawer-header-icon">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                    <h3 id="historyDrawerTitle" class="drawer-title">Recent Scans</h3>
+                </div>
+                <div class="drawer-controls">
+                    <button type="button" id="clearHistoryBtn" class="btn-text-only" title="Clear all saved scans">Clear All</button>
+                    <button type="button" id="closeHistoryBtn" class="icon-button close-drawer-btn" aria-label="Close History">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div id="historyListContainer" class="history-list-container">
+                <!-- Dynamic scan history items injected here -->
+            </div>
+        </aside>
+
+        <!-- Educational Disclaimer Footer -->
+        <footer class="app-footer">
+            <div class="footer-disclaimer">
+                <div class="disclaimer-icon-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="disclaimer-icon">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="8" x2="12" y2="12"/>
+                        <line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                </div>
+                <div id="disclaimerContent" class="disclaimer-text">
+                    <strong>Cybersecurity Awareness Notice:</strong>
+                    CyberGuard AI provides educational cybersecurity guidance and should not be treated as definitive proof that a message is malicious or legitimate. Always verify suspicious communications through official out-of-band channels.
+                </div>
+            </div>
+            <div class="footer-bottom-row">
+                <span>CyberGuard AI 2.0 &bull; Built with Flask & Google Gemini API</span>
+                <span class="footer-badge">Google Meet the Builders Edition</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container" aria-live="assertive" aria-atomic="true"></div>
+
+    <!-- JavaScript Application Logic -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
